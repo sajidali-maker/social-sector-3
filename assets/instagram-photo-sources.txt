@@ -1,0 +1,20 @@
+Instagram page photography sources
+
+All photographs below were downloaded locally from the Unsplash image CDN.
+They are used under the Unsplash License: https://unsplash.com/license
+The Unsplash License permits free use, including commercial use. Attribution is
+not required; this source list is retained for project documentation.
+
+Local file                         Unsplash photo ID
+instagram-photo-business.jpg       photo-1506794778202-cad84cf45f1d
+instagram-photo-camera.jpg         photo-1452587925148-ce544e77e70d
+instagram-photo-cards.jpg          photo-1499750310107-5fef28a66643
+instagram-photo-collaboration.jpg  photo-1556761175-b413da4baf72
+instagram-photo-creator.jpg        photo-1534528741775-53994a69daeb
+instagram-photo-educator.jpg       photo-1500648767791-00dcc994a43e
+instagram-photo-fashion.jpg        photo-1529139574466-a303027c1d8b
+instagram-photo-fitness.jpg        photo-1535713875002-d1d0cf377fde
+instagram-photo-kitchen.jpg        photo-1546069901-ba9599a7e63c
+instagram-photo-photographer.jpg   photo-1531123897727-8f129e1688ce
+instagram-photo-travel.jpg         photo-1500530855697-b586d89ba3ee
+instagram-photo-traveller.jpg      photo-1530789253388-582c481c54b0
