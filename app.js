@@ -1,5 +1,20 @@
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.main-nav');
+const searchDialog = document.querySelector('#search-dialog');
+const searchOpenButton = document.querySelector('.search-open');
+const searchCloseButton = document.querySelector('.search-close');
+const searchForm = document.querySelector('#site-search');
+const searchInput = document.querySelector('#search-input');
+const searchStatus = document.querySelector('#search-status');
+const searchResults = document.querySelector('#search-results');
+const searchableSections = [...document.querySelectorAll('[data-searchable]')];
+let lastFocusedElement = null;
+
+function closeNavigation() {
+  menuButton.setAttribute('aria-expanded', 'false');
+  menuButton.setAttribute('aria-label', 'Open navigation');
+  nav.classList.remove('open');
+}
 
 menuButton.addEventListener('click', () => {
   const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
@@ -8,35 +23,60 @@ menuButton.addEventListener('click', () => {
   nav.classList.toggle('open', !isOpen);
 });
 
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.setAttribute('aria-label', 'Open navigation');
-  nav.classList.remove('open');
-}));
+nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNavigation));
 
-const searchForm = document.querySelector('#site-search');
-const searchInput = document.querySelector('#search-input');
-const searchStatus = document.querySelector('#search-status');
-const searchableSections = [...document.querySelectorAll('[data-searchable]')];
+function openSearch() {
+  lastFocusedElement = document.activeElement;
+  searchDialog.classList.add('is-open');
+  searchDialog.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('search-active');
+  window.setTimeout(() => searchInput.focus(), 0);
+}
+
+function closeSearch() {
+  searchDialog.classList.remove('is-open');
+  searchDialog.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('search-active');
+  if (lastFocusedElement instanceof HTMLElement) lastFocusedElement.focus();
+}
+
+searchOpenButton.addEventListener('click', openSearch);
+searchCloseButton.addEventListener('click', closeSearch);
+searchDialog.addEventListener('click', event => {
+  if (event.target === searchDialog) closeSearch();
+});
+
+function getSectionTitle(section) {
+  const heading = section.querySelector('h1, h2, h3');
+  return heading ? heading.textContent.replace(/\s+/g, ' ').trim() : 'Explore this topic';
+}
 
 function searchSite(query) {
   const term = query.trim().toLocaleLowerCase();
-  searchableSections.forEach(section => section.classList.remove('search-match'));
+  searchResults.replaceChildren();
   if (!term) {
-    searchStatus.textContent = 'Enter a topic to search the platform.';
+    searchStatus.textContent = 'Enter a topic to search guides, platforms, creators and more.';
     return;
   }
+
   const matches = searchableSections.filter(section =>
     `${section.dataset.searchable} ${section.textContent}`.toLocaleLowerCase().includes(term)
   );
-  searchStatus.textContent = matches.length
-    ? `${matches.length} section${matches.length === 1 ? '' : 's'} found for “${query.trim()}”.`
-    : `No sections found for “${query.trim()}”. Try a broader topic.`;
-  if (matches.length) {
-    matches[0].classList.add('search-match');
-    matches[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => matches[0].classList.remove('search-match'), 2600);
+
+  if (!matches.length) {
+    searchStatus.textContent = `No results for “${query.trim()}”. Try a platform, topic or skill.`;
+    return;
   }
+
+  searchStatus.textContent = `${matches.length} section${matches.length === 1 ? '' : 's'} for “${query.trim()}”. Choose where to go:`;
+  matches.forEach(section => {
+    const link = document.createElement('a');
+    link.className = 'search-result';
+    link.href = `#${section.id}`;
+    link.innerHTML = `<span>${getSectionTitle(section)}</span><span aria-hidden="true">↗</span>`;
+    link.addEventListener('click', closeSearch);
+    searchResults.append(link);
+  });
 }
 
 searchForm.addEventListener('submit', event => {
@@ -44,18 +84,22 @@ searchForm.addEventListener('submit', event => {
   searchSite(searchInput.value);
 });
 
-document.querySelectorAll('[data-query]').forEach(link => link.addEventListener('click', event => {
-  event.preventDefault();
-  const query = link.dataset.query;
-  searchInput.value = query;
-  searchSite(query);
-}));
+searchInput.addEventListener('input', () => {
+  if (searchInput.value.trim()) searchSite(searchInput.value);
+  else {
+    searchResults.replaceChildren();
+    searchStatus.textContent = 'Search ideas, topics, platforms and learning resources.';
+  }
+});
 
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+  if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !searchDialog.classList.contains('is-open')) {
     event.preventDefault();
-    searchInput.focus();
-    searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openSearch();
   }
-  if (event.key === 'Escape' && document.activeElement === searchInput) searchInput.blur();
+  if (event.key === 'Escape' && searchDialog.classList.contains('is-open')) closeSearch();
+});
+
+window.matchMedia('(min-width: 761px)').addEventListener('change', event => {
+  if (event.matches) closeNavigation();
 });
